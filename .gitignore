@@ -1,1 +1,33 @@
-node_modules
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/
+
+# next.js build output
+/.next/
+/out/
+
+# production & build
+/build
+/dist
+
+# debug & logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# local environment variables & secrets
+.env
+.env*.local
+.env.production
+
+# vercel
+.vercel
+
+# typescript & temp
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+/scratch

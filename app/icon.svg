@@ -1,0 +1,64 @@
+<svg width="106" height="142" viewBox="0 0 106 142" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask1_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="2" width="106" height="139">
+<path d="M48.1525 133.22L48.7021 133.43C62.2182 121.838 133.126 78.9535 94.4329 23.5508C88.9991 15.7651 81.3913 9.74867 72.5577 6.25147C63.724 2.75428 54.0552 1.93095 44.7562 3.88412C51.5487 26.8022 25.0827 58.385 18.0262 85.9957L14.5068 85.6617L0.0947495 93.8518L16.3545 101.602C17.3751 112.534 23.8333 122.271 39.8466 129.828L44.0172 140.971L48.1525 133.22Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_icon)">
+<path d="M133.094 0H0.0947418V140.953H133.094V0Z" fill="url(#paint0_linear_icon)"/>
+</g>
+<mask id="mask2_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="31" width="96" height="110">
+<path d="M61.8078 31.864L0.0947495 93.8343H52.5341L44.0171 140.971L95.7878 78.9833H49.5074L61.8078 31.864Z" fill="white"/>
+</mask>
+<g mask="url(#mask2_icon)">
+<path d="M95.7879 31.8463H0.0947418V140.953H95.7879V31.8463Z" fill="url(#paint1_linear_icon)"/>
+</g>
+<mask id="mask3_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="93" width="53" height="48">
+<path d="M52.5517 93.8342H0.0947495V140.971H52.5517V93.8342Z" fill="url(#paint2_linear_icon)"/>
+</mask>
+<g mask="url(#mask3_icon)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M16.3545 101.585L40.3393 101.69L39.8466 129.811V129.828L44.0171 140.953L52.5517 93.8165H0.0947418L16.3545 101.585Z" fill="#035C51"/>
+</g>
+<mask id="mask4_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="23" y="14" width="45" height="66">
+<path d="M67.6325 14.7456H23.6045V79.0007H67.6325V14.7456Z" fill="url(#paint3_linear_icon)"/>
+</mask>
+<g mask="url(#mask4_icon)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M60.7168 14.7456C71.4862 36.0995 40.6033 34.0784 40.6033 34.0784C39.3891 37.1189 38.0165 40.177 36.556 43.2878C33.0365 50.6518 26.8248 62.9369 23.6045 70.301L61.7902 31.9342L49.4723 79.071C73.8794 44.6587 69.3922 25.2029 60.7168 14.7456Z" fill="#126C61"/>
+</g>
+<mask id="mask5_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="53" y="75" width="50" height="55">
+<path d="M102.352 75.2396H53.326V129.828H102.352V75.2396Z" fill="url(#paint4_linear_icon)"/>
+</mask>
+<g mask="url(#mask5_icon)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M102.334 75.2396C101.728 76.434 100.785 77.4249 99.6221 78.0902C98.4587 78.7555 97.1258 79.0659 95.7879 78.9832L53.326 129.828C65.8728 120.215 92.7612 100.847 102.334 75.2396Z" fill="#126C61"/>
+</g>
+<mask id="mask6_icon" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="31" width="96" height="63">
+<path d="M95.7878 31.8463H0.0947495V93.8166H95.7878V31.8463Z" fill="url(#paint5_linear_icon)"/>
+</mask>
+<g mask="url(#mask6_icon)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0.0947495 93.8166L20.1027 78.948L49.9474 56.768L42.1167 87.6302L95.7879 78.9831H49.5074L61.8078 31.8463L23.6045 70.2131L0.0947495 93.8166Z" fill="#16a34a"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_icon" x1="45.9528" y1="131.867" x2="88.4077" y2="5.34615" gradientUnits="userSpaceOnUse">
+<stop stop-color="#126C61"/>
+<stop offset="1" stop-color="#84cc16"/>
+</linearGradient>
+<linearGradient id="paint1_linear_icon" x1="65.82" y1="11.5293" x2="38.6963" y2="125.432" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#D3E4E5"/>
+</linearGradient>
+<linearGradient id="paint2_linear_icon" x1="49.5074" y1="88.8077" x2="17.9504" y2="127.793" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint3_linear_icon" x1="95.5415" y1="16.9074" x2="19.2908" y2="62.7746" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint4_linear_icon" x1="87.3061" y1="124.415" x2="62.8622" y2="67.8183" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint5_linear_icon" x1="62.2653" y1="25.8707" x2="19.6495" y2="136.226" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1"/>
+</linearGradient>
+</defs>
+</svg>

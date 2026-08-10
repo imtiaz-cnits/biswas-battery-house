@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import SalesTable from '@/components/sales/SalesTable';
 import CreateInvoiceModal from '@/components/sales/CreateInvoiceModal';
+import EditInvoiceModal from '@/components/sales/EditInvoiceModal';
+import RecordPaymentModal from '@/components/sales/RecordPaymentModal';
 import InvoicePrintModal from '@/components/sales/InvoicePrintModal';
 
 export default function SalesPage() {
@@ -20,6 +22,8 @@ export default function SalesPage() {
   const [loading, setLoading] = useState(true);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState(null);
+  const [payingInvoice, setPayingInvoice] = useState(null);
   const [printInvoice, setPrintInvoice] = useState(null);
 
   useEffect(() => {
@@ -43,8 +47,15 @@ export default function SalesPage() {
 
   const handleInvoiceCreated = (newInv) => {
     fetchInvoices();
-    // Automatically trigger print dialog for the newly created cash memo!
     setPrintInvoice(newInv);
+  };
+
+  const handleInvoiceUpdated = (updatedInv) => {
+    fetchInvoices();
+  };
+
+  const handlePaymentRecorded = (updatedInv) => {
+    fetchInvoices();
   };
 
   const handleDeleteInvoice = async (id) => {
@@ -170,6 +181,8 @@ export default function SalesPage() {
         onRefresh={fetchInvoices}
         onPrint={(inv) => setPrintInvoice(inv)}
         onDelete={handleDeleteInvoice}
+        onEdit={(inv) => setEditingInvoice(inv)}
+        onPay={(inv) => setPayingInvoice(inv)}
       />
 
       {/* New Sale Memo Drawer Panel */}
@@ -177,6 +190,22 @@ export default function SalesPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onInvoiceCreated={handleInvoiceCreated}
+      />
+
+      {/* Edit Invoice Drawer Panel */}
+      <EditInvoiceModal
+        isOpen={!!editingInvoice}
+        onClose={() => setEditingInvoice(null)}
+        onInvoiceUpdated={handleInvoiceUpdated}
+        invoice={editingInvoice}
+      />
+
+      {/* Record Payment Modal */}
+      <RecordPaymentModal
+        isOpen={!!payingInvoice}
+        onClose={() => setPayingInvoice(null)}
+        onPaymentRecorded={handlePaymentRecorded}
+        invoice={payingInvoice}
       />
 
       {/* Cash Memo Printable Dialog */}

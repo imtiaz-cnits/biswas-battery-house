@@ -3,9 +3,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { 
   Menu, 
-  Database, 
-  CheckCircle2, 
-  AlertCircle, 
   PanelLeftClose, 
   PanelLeft,
   Bell,
@@ -19,9 +16,6 @@ import {
 } from 'lucide-react';
 
 export default function Header({ setMobileOpen, collapsed, setCollapsed }) {
-  const [seeding, setSeeding] = useState(false);
-  const [seedMessage, setSeedMessage] = useState(null);
-
   // Dropdown states
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -29,33 +23,7 @@ export default function Header({ setMobileOpen, collapsed, setCollapsed }) {
   const notifRef = useRef(null);
   const profileRef = useRef(null);
 
-  // Sample system notifications
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      title: 'Low Stock Alert',
-      message: 'GLOBE Bike Power 12V 9Ah has only 4 units remaining.',
-      time: '10 mins ago',
-      type: 'warning',
-      unread: true,
-    },
-    {
-      id: 2,
-      title: 'Customer Due Reminder',
-      message: 'Abdur Rahim Garage has ৳15,000 pending due.',
-      time: '1 hour ago',
-      type: 'due',
-      unread: true,
-    },
-    {
-      id: 3,
-      title: 'Cloud Database Active',
-      message: 'Connected to MongoDB Atlas cluster - biswas_battery_house',
-      time: 'Just now',
-      type: 'info',
-      unread: false,
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
@@ -72,27 +40,6 @@ export default function Header({ setMobileOpen, collapsed, setCollapsed }) {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleSeedDatabase = async () => {
-    setSeeding(true);
-    setSeedMessage(null);
-    try {
-      const res = await fetch('/api/seed');
-      const data = await res.json();
-      if (data.success) {
-        setSeedMessage({ type: 'success', text: 'Sample data loaded successfully!' });
-        setTimeout(() => {
-          window.location.reload();
-        }, 1200);
-      } else {
-        setSeedMessage({ type: 'error', text: data.error });
-      }
-    } catch (err) {
-      setSeedMessage({ type: 'error', text: 'Failed to seed database' });
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const markAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
@@ -141,36 +88,8 @@ export default function Header({ setMobileOpen, collapsed, setCollapsed }) {
         </div>
       </div>
 
-      {/* Action Controls: Seed, Notifications & Profile */}
+      {/* Action Controls: Notifications & Profile */}
       <div className="flex items-center gap-3">
-        {/* Seed Database Button */}
-        <button
-          onClick={handleSeedDatabase}
-          disabled={seeding}
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition-colors disabled:opacity-50"
-          title="Seed sample batteries & customers into MongoDB Atlas"
-        >
-          <Database className="w-3.5 h-3.5 text-brand-600" />
-          <span>{seeding ? 'Seeding...' : 'Load Sample Data'}</span>
-        </button>
-
-        {seedMessage && (
-          <span
-            className={`hidden md:flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md ${
-              seedMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
-            }`}
-          >
-            {seedMessage.type === 'success' ? (
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            ) : (
-              <AlertCircle className="w-3.5 h-3.5" />
-            )}
-            {seedMessage.text}
-          </span>
-        )}
-
         {/* Live Status Badge */}
         <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-full border border-slate-200">
           <span className="w-2 h-2 rounded-full bg-brand-accent animate-ping" />

@@ -24,7 +24,7 @@ export default function InvoicePrintModal({ isOpen, onClose, invoice }) {
 
   if (!isOpen || !invoice || !mounted) return null;
 
-  const dateStr = new Date(invoice.createdAt || Date.now()).toLocaleDateString('en-GB', {
+  const dateStr = new Date(invoice.saleDate || invoice.createdAt || Date.now()).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -163,6 +163,35 @@ export default function InvoicePrintModal({ isOpen, onClose, invoice }) {
               </div>
             </div>
           </div>
+
+          {/* Payment History */}
+          {invoice.payments && invoice.payments.length > 0 && (
+            <div className="mt-4 p-3 border border-slate-200 rounded-lg text-[11px]">
+              <p className="font-bold text-slate-900 mb-2">পেমেন্ট হিস্ট্রি (Payment History):</p>
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-[10px] font-bold text-slate-600 uppercase">
+                    <th className="py-1">তারিখ</th>
+                    <th className="py-1">পরিমাণ</th>
+                    <th className="py-1">মেথড</th>
+                    <th className="py-1">নোট</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {invoice.payments.map((p, idx) => (
+                    <tr key={idx}>
+                      <td className="py-1 text-slate-600">
+                        {new Date(p.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </td>
+                      <td className="py-1 font-bold text-emerald-700">৳{p.amount?.toLocaleString()}</td>
+                      <td className="py-1 font-semibold">{p.method}</td>
+                      <td className="py-1 text-slate-500">{p.note || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {/* Signature Footer */}
           <div className="mt-12 pt-6 flex items-center justify-between text-xs font-bold text-slate-700">

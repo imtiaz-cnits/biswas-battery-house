@@ -4,45 +4,47 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { 
   Package, 
-  Users, 
   Receipt, 
-  ShieldCheck, 
   ArrowRight, 
   Store,
-  Database,
   TrendingUp,
   AlertTriangle,
-  Wallet,
   BadgeIndianRupee,
   ShoppingBag,
   ArrowUpRight,
-  RefreshCw,
-  Plus
+  Plus,
+  Users,
+  Clock,
+  Wallet
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [invoices, setInvoices] = useState([]);
+  const [customers, setCustomers] = useState([]);
 
   useEffect(() => {
     async function loadDashboardData() {
       setLoading(true);
       try {
-        const [prodRes, expRes] = await Promise.all([
+        const [prodRes, expRes, invRes, custRes] = await Promise.all([
           fetch('/api/products'),
           fetch('/api/expenses'),
+          fetch('/api/invoices'),
+          fetch('/api/customers'),
         ]);
 
         const prodData = await prodRes.json();
         const expData = await expRes.json();
+        const invData = await invRes.json();
+        const custData = await custRes.json();
 
-        if (prodData.success) {
-          setProducts(prodData.data);
-        }
-        if (expData.success) {
-          setExpenses(expData.data);
-        }
+        if (prodData.success) setProducts(prodData.data);
+        if (expData.success) setExpenses(expData.data);
+        if (invData.success) setInvoices(invData.data || []);
+        if (custData.success) setCustomers(custData.data || []);
       } catch (err) {
         console.error('Error loading dashboard data:', err);
       } finally {
@@ -51,6 +53,32 @@ export default function DashboardPage() {
     }
     loadDashboardData();
   }, []);
+
+  // Today's date helpers
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+
+  // Filter today's invoices (using saleDate or createdAt)
+  const todayInvoices = invoices.filter((inv) => {
+    const invDate = new Date(inv.saleDate || inv.createdAt);
+    return invDate >= todayStart && invDate <= todayEnd;
+  });
+
+  // Today's Sales Metrics
+  const todaySalesAmount = todayInvoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
+  const todayMemosCount = todayInvoices.length;
+  const todayCashAmount = todayInvoices
+    .filter((inv) => inv.paymentMethod === 'Cash')
+    .reduce((sum, inv) => sum + (inv.paidAmount || 0), 0);
+  const todayDigitalAmount = todayInvoices
+    .filter((inv) => inv.paymentMethod === 'Bkash' || inv.paymentMethod === 'Nagad' || inv.paymentMethod === 'Bank')
+    .reduce((sum, inv) => sum + (inv.paidAmount || 0), 0);
+
+  // Overall Stats
+  const totalSalesRevenue = invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
+  const totalPaidAmount = invoices.reduce((sum, inv) => sum + (inv.paidAmount || 0), 0);
+  const totalDueAmount = invoices.reduce((sum, inv) => sum + (inv.dueAmount || 0), 0);
 
   // Stock Alert calculation (Items with stock <= 5)
   const lowStockItems = products.filter((p) => p.stockQuantity <= 5);
@@ -62,14 +90,12 @@ export default function DashboardPage() {
   const estimatedGrossProfit = totalSalesPotential - totalCapitalValue;
   
   const totalExpenses = expenses.reduce((acc, e) => acc + (e.amount || 0), 0);
-  const estimatedNetProfit = estimatedGrossProfit - totalExpenses;
+  const estimatedNetProfit = totalSalesPotential - totalCapitalValue - totalExpenses;
   const profitMargin = totalSalesPotential > 0 ? ((estimatedNetProfit / totalSalesPotential) * 100).toFixed(1) : '0';
 
-  // Sample Daily Sales Metrics (for simulation of today's shop memo checkout)
-  const todaySalesAmount = 38500;
-  const todayMemosCount = 4;
-  const todayCashAmount = 28500;
-  const todayDigitalAmount = 10000;
+  // Customer due summary
+  const customersWithDue = customers.filter((c) => c.totalDue > 0);
+  const totalCustomerDue = customers.reduce((sum, c) => sum + (c.totalDue || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -113,7 +139,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* SECTION 1: Daily Sales Summary (প্রতিদিনের সেলস) */}
+      {/* SECTION 1: Today's Sales Summary */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -121,7 +147,7 @@ export default function DashboardPage() {
             <h2 className="text-base font-bold text-slate-900">Today's Sales Overview (প্রতিদিনের সেলস)</h2>
           </div>
           <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-            {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {today.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
         </div>
 
@@ -133,7 +159,7 @@ export default function DashboardPage() {
               <h3 className="text-2xl font-black text-brand-600 mt-1">
                 ৳{todaySalesAmount.toLocaleString()}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">From {todayMemosCount} sale memos</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">From {todayMemosCount} sale memo{todayMemosCount !== 1 ? 's' : ''}</p>
             </div>
             <div className="p-3 bg-brand-50 text-brand-600 rounded-xl border border-brand-100">
               <BadgeIndianRupee className="w-6 h-6" />
@@ -144,7 +170,7 @@ export default function DashboardPage() {
           <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Memos Issued</p>
-              <h3 className="text-2xl font-black text-slate-900 mt-1">{todayMemosCount} Memos</h3>
+              <h3 className="text-2xl font-black text-slate-900 mt-1">{todayMemosCount} Memo{todayMemosCount !== 1 ? 's' : ''}</h3>
               <p className="text-[11px] text-slate-500 mt-0.5">Completed transactions</p>
             </div>
             <div className="p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-100">
@@ -182,7 +208,54 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* SECTION 2: Stock Alert Widget (স্টক অ্যালার্ট - স্টক কমে গেলে নোটিফিকেশন) */}
+      {/* SECTION 1.5: Overall Business Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-1.5 bg-brand-100 rounded-lg">
+              <TrendingUp className="w-4 h-4 text-brand-600" />
+            </div>
+            <p className="text-xs font-bold text-slate-500">Total Sales</p>
+          </div>
+          <h3 className="text-lg font-extrabold text-slate-900">৳{totalSalesRevenue.toLocaleString()}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">{invoices.length} total memos</p>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-1.5 bg-emerald-100 rounded-lg">
+              <Wallet className="w-4 h-4 text-emerald-600" />
+            </div>
+            <p className="text-xs font-bold text-slate-500">Collected</p>
+          </div>
+          <h3 className="text-lg font-extrabold text-emerald-600">৳{totalPaidAmount.toLocaleString()}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">Cash received</p>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-1.5 bg-rose-100 rounded-lg">
+              <Clock className="w-4 h-4 text-rose-600" />
+            </div>
+            <p className="text-xs font-bold text-slate-500">Outstanding Due</p>
+          </div>
+          <h3 className="text-lg font-extrabold text-rose-600">৳{totalDueAmount.toLocaleString()}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">Receivable from customers</p>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-1.5 bg-amber-100 rounded-lg">
+              <Users className="w-4 h-4 text-amber-600" />
+            </div>
+            <p className="text-xs font-bold text-slate-500">Customers</p>
+          </div>
+          <h3 className="text-lg font-extrabold text-slate-900">{customers.length}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">{customersWithDue.length} with pending due</p>
+        </div>
+      </div>
+
+      {/* SECTION 2: Stock Alert Widget */}
       <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -236,7 +309,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* SECTION 3: Monthly Profit & Loss Overview (মান্থলি প্রফিট-লসের একটা ওভারভিউ) */}
+      {/* SECTION 3: Monthly Profit & Loss Overview */}
       <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -257,7 +330,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Gross Stock Potential */}
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Gross Sales Value</p>
             <h3 className="text-xl font-extrabold text-slate-900 mt-1">
@@ -266,7 +338,6 @@ export default function DashboardPage() {
             <p className="text-[11px] text-slate-500 mt-0.5">Total stock selling value</p>
           </div>
 
-          {/* Cost of Goods (Capital) */}
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Buying Cost (COGS)</p>
             <h3 className="text-xl font-extrabold text-slate-800 mt-1">
@@ -275,7 +346,6 @@ export default function DashboardPage() {
             <p className="text-[11px] text-slate-500 mt-0.5">Total stock purchase cost</p>
           </div>
 
-          {/* Shop Expenses */}
           <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200">
             <p className="text-xs font-bold text-rose-700 uppercase tracking-wider">Shop Expenses</p>
             <h3 className="text-xl font-extrabold text-rose-700 mt-1">
@@ -284,7 +354,6 @@ export default function DashboardPage() {
             <p className="text-[11px] text-rose-600 mt-0.5">Rent, wages & utilities</p>
           </div>
 
-          {/* Estimated Net Profit */}
           <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
             <p className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Estimated Net Profit</p>
             <h3 className="text-xl font-black text-emerald-700 mt-1">

@@ -15,7 +15,9 @@ import {
   Clock, 
   AlertCircle,
   ArrowUpDown,
-  Tag
+  Tag,
+  Edit3,
+  Wallet
 } from 'lucide-react';
 
 const paymentMethodBadges = {
@@ -25,7 +27,7 @@ const paymentMethodBadges = {
   Bank: 'bg-blue-50 text-blue-700 border-blue-200',
 };
 
-export default function SalesTable({ invoices = [], loading = false, onRefresh, onPrint, onDelete }) {
+export default function SalesTable({ invoices = [], loading = false, onRefresh, onPrint, onDelete, onEdit, onPay }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('All');
   const [sortField, setSortField] = useState('createdAt');
@@ -51,8 +53,8 @@ export default function SalesTable({ invoices = [], loading = false, onRefresh, 
     let valB = b[sortField];
 
     if (sortField === 'createdAt') {
-      valA = new Date(a.createdAt).getTime();
-      valB = new Date(b.createdAt).getTime();
+      valA = new Date(a.saleDate || a.createdAt).getTime();
+      valB = new Date(b.saleDate || b.createdAt).getTime();
     }
 
     if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
@@ -158,7 +160,7 @@ export default function SalesTable({ invoices = [], loading = false, onRefresh, 
               </tr>
             ) : (
               sortedInvoices.map((inv) => {
-                const dateStr = new Date(inv.createdAt).toLocaleDateString('en-GB', {
+                const dateStr = new Date(inv.saleDate || inv.createdAt).toLocaleDateString('en-GB', {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',
@@ -258,6 +260,23 @@ export default function SalesTable({ invoices = [], loading = false, onRefresh, 
                     {/* Actions */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
+                        {!isPaid && (
+                          <button
+                            onClick={() => onPay(inv)}
+                            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors"
+                            title="Record Payment"
+                          >
+                            <Wallet className="w-3.5 h-3.5" />
+                            <span>Pay</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => onEdit(inv)}
+                          className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
+                          title="Edit Invoice"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
                         <button
                           onClick={() => onPrint(inv)}
                           className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition-colors"

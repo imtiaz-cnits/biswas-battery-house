@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Receipt, Plus, Trash2, AlertCircle, Loader2, User, Battery, Calculator } from 'lucide-react';
+import { X, Receipt, Plus, Trash2, AlertCircle, Loader2, User, Battery, Calculator, Calendar } from 'lucide-react';
 
 export default function CreateInvoiceModal({ isOpen, onClose, onInvoiceCreated }) {
   const [mounted, setMounted] = useState(false);
@@ -16,6 +16,7 @@ export default function CreateInvoiceModal({ isOpen, onClose, onInvoiceCreated }
   ]);
   const [paidAmount, setPaidAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [saleDate, setSaleDate] = useState(new Date().toISOString().slice(0, 10));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -122,6 +123,7 @@ export default function CreateInvoiceModal({ isOpen, onClose, onInvoiceCreated }
           products: validProducts,
           paidAmount: paidNum,
           paymentMethod,
+          saleDate,
         }),
       });
 
@@ -133,6 +135,7 @@ export default function CreateInvoiceModal({ isOpen, onClose, onInvoiceCreated }
         setSelectedProducts([{ productId: '', quantity: 1, unitPrice: 0, serialNumber: '' }]);
         setPaidAmount('');
         setPaymentMethod('Cash');
+        setSaleDate(new Date().toISOString().slice(0, 10));
         onInvoiceCreated(data.data);
         onClose();
       } else {
@@ -199,6 +202,20 @@ export default function CreateInvoiceModal({ isOpen, onClose, onInvoiceCreated }
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Sale Date Picker */}
+          <div>
+            <label className="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-brand-600" />
+              Sale Date
+            </label>
+            <input
+              type="date"
+              value={saleDate}
+              onChange={(e) => setSaleDate(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 transition-all font-medium"
+            />
           </div>
 
           {/* Products Selector List */}

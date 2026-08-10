@@ -11,12 +11,14 @@ import {
   Wallet,
   Settings,
   X,
-  LogOut
+  LogOut,
+  BookOpen
 } from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Inventory', href: '/inventory', icon: Package },
+  { name: 'Price Book', href: '/price-book', icon: BookOpen },
   { name: 'Customers', href: '/customers', icon: Users },
   { name: 'Sales / Invoices', href: '/sales', icon: Receipt },
   { name: 'Expenses', href: '/expenses', icon: Wallet },

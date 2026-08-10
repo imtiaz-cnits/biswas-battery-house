@@ -68,6 +68,22 @@ const InvoiceSchema = new mongoose.Schema(
     warrantyEndDate: {
       type: Date,
     },
+    saleDate: {
+      type: Date,
+      default: Date.now,
+    },
+    payments: [
+      {
+        amount: { type: Number, required: true, min: 0 },
+        method: {
+          type: String,
+          enum: ['Cash', 'Bkash', 'Nagad', 'Bank'],
+          default: 'Cash',
+        },
+        date: { type: Date, default: Date.now },
+        note: { type: String, default: '' },
+      },
+    ],
   },
   {
     timestamps: true,

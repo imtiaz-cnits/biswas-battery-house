@@ -63,7 +63,7 @@ export async function POST(request) {
     await connectMongo();
     const body = await request.json();
 
-    const { customerId, products, paidAmount, paymentMethod } = body;
+    const { customerId, products, paidAmount, paymentMethod, saleDate } = body;
 
     if (!customerId || !products || !Array.isArray(products) || products.length === 0) {
       return NextResponse.json(
@@ -128,15 +128,19 @@ export async function POST(request) {
     const paid = Number(paidAmount) || 0;
     const dueAmount = Math.max(0, totalAmount - paid);
 
-    // Calculate warranty end date based on maximum warranty months
-    const warrantyEndDate = new Date();
+    // Calculate warranty end date based on sale date and maximum warranty months
+    const saleDateObj = saleDate ? new Date(saleDate) : new Date();
+    const warrantyEndDate = new Date(saleDateObj);
     warrantyEndDate.setMonth(warrantyEndDate.getMonth() + maxWarrantyMonths);
 
     // Generate unique invoice number: BBH-YYYYMMDD-XXX
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const todayStr = saleDateObj.toISOString().slice(0, 10).replace(/-/g, '');
+    const dayStart = new Date(saleDateObj.setHours(0, 0, 0, 0));
+    const dayEnd = new Date(saleDateObj.setHours(23, 59, 59, 999));
     const countToday = await Invoice.countDocuments({
       createdAt: {
-        $gte: new Date(new Date().setHours(0, 0, 0, 0)),
+        $gte: dayStart,
+        $lte: dayEnd,
       },
     });
     const seqStr = String(countToday + 1).padStart(3, '0');
@@ -152,6 +156,7 @@ export async function POST(request) {
       dueAmount,
       paymentMethod: paymentMethod || 'Cash',
       warrantyEndDate,
+      saleDate: saleDate ? new Date(saleDate) : new Date(),
     });
 
     // If there is due amount, update customer due balance
